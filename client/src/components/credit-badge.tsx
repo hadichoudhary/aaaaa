@@ -1,0 +1,47 @@
+import { Coins } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+
+export function CreditBadge({ credits = 1250 }: { credits?: number }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="gap-2" data-testid="button-credits">
+          <Coins className="h-4 w-4" />
+          <Badge variant="secondary" className="font-mono">
+            {credits.toLocaleString()}
+          </Badge>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel>Credit Balance</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <div className="p-2 space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="text-muted-foreground">Available:</span>
+            <span className="font-mono font-medium">{credits.toLocaleString()}</span>
+          </div>
+          <div className="flex justify-between text-sm">
+            <span className="text-muted-foreground">Used this month:</span>
+            <span className="font-mono">750</span>
+          </div>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem data-testid="button-buy-credits">
+          Purchase More Credits
+        </DropdownMenuItem>
+        <DropdownMenuItem data-testid="link-view-usage">
+          View Usage History
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
