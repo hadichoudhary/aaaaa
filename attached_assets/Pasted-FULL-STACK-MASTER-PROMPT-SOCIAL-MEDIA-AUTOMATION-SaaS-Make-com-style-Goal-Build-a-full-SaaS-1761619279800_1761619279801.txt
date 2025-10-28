@@ -1,0 +1,319 @@
+FULL-STACK MASTER PROMPT — SOCIAL MEDIA AUTOMATION SaaS (Make.com-style)
+
+Goal:
+Build a full SaaS platform similar to Make.com focused on social media automation with AI-powered workflows.
+
+---
+
+# SYSTEM OVERVIEW
+
+Build a full-stack SaaS web app called "AutoPostFlow" where users can visually create, schedule, and automate social media posts across multiple platforms (LinkedIn, Instagram, Facebook, X/Twitter). The app should support triggers, actions, routers, delays, AI caption generation (Gemini + Perplexity), credit-based billing, subscriptions, and role-based authentication.
+
+All code, configurations, and documentation must be production-ready and explained clearly in a `README.md` file.
+
+---
+
+# TECH STACK
+
+**Frontend:**
+- React (Vite)
+- React Router v6
+- Context API + useReducer for global state
+- React Flow for workflow builder
+- Tailwind CSS for UI
+- Axios for API requests
+- React Hook Form for inputs
+- Headless UI + Heroicons
+- React Query (for caching)
+- Jest + React Testing Library (tests)
+
+**Backend:**
+- Node.js + Express
+- MongoDB + Mongoose
+- JWT authentication
+- Bcrypt for passwords
+- BullMQ + Redis for background jobs
+- Stripe for billing/subscriptions
+- dotenv for environment variables
+- CORS, Helmet, Rate limiter for security
+- Winston or Pino for logging
+- Swagger or OpenAPI spec for API documentation
+
+**Other Infrastructure:**
+- Redis for queues and caching
+- AWS S3 (or local mock) for media uploads
+- Docker setup for local dev
+- GitHub Actions (CI/CD)
+- Deployment-ready on Render/Vercel/AWS
+- HTTPS enforced, CSRF safe, CORS configured
+
+---
+
+# FUNCTIONAL MODULES
+
+### 1. Authentication
+- Sign up / Login with email & password.
+- JWT-based auth with refresh token flow.
+- Role management (User, Admin).
+- OAuth2 connections for LinkedIn, Instagram, Facebook, X (Twitter).
+- Token storage encrypted in DB.
+
+### 2. Workflow Builder
+- Drag-and-drop visual editor using React Flow.
+- Nodes: Trigger, AI (Gemini/Perplexity), HTTP, Router, Delay, SocialPost.
+- Connect edges to define sequence.
+- Node inspector panel for editing node settings.
+- Save workflows to MongoDB.
+- Option to duplicate, delete, or run workflows.
+
+### 3. Execution Engine
+- BullMQ queue system.
+- Worker executes workflows asynchronously.
+- Scheduler for cron-based or delayed runs.
+- Automatic retries and failure logs.
+- Each node execution updates MongoDB logs in real-time (via SSE or WebSocket).
+
+### 4. Connectors
+- Integrations for LinkedIn, Instagram, Twitter, Facebook.
+- OAuth setup with backend redirect.
+- Tokens securely stored (encrypted).
+- HTTP generic connector for external APIs.
+
+### 5. AI Integration
+- Gemini and Perplexity API integration for caption generation or data transformation.
+- Configurable prompts in node settings.
+- Streaming text output (SSE).
+
+### 6. Billing & Credit System
+- Stripe integration for subscriptions and payments.
+- Credit ledger system:
+  - Reserve → Commit → Refund pattern.
+  - Deduct credits per workflow run or API usage.
+- Free tier with limited credits.
+- Admin dashboard to manage credit packages.
+
+### 7. Monitoring & Logs
+- Logs for workflow execution, errors, and retries.
+- Audit trail per user and workspace.
+- Dashboard showing last runs, failures, and usage.
+
+### 8. Security
+- Helmet + Rate limiting + CORS.
+- Secrets encrypted with AES.
+- HTTPS enforced.
+- JWT signed with private key.
+- Sanitized inputs and outputs.
+- CSRF-safe API routes.
+
+---
+
+# PROJECT STRUCTURE
+
+/backend
+├── server.js
+├── config/
+├── routes/
+├── controllers/
+├── models/
+├── middleware/
+├── services/
+├── utils/
+├── workers/
+├── README.md
+└── .env.example
+
+/frontend
+├── src/
+│ ├── pages/
+│ ├── components/
+│ ├── context/
+│ ├── api/
+│ ├── hooks/
+│ ├── App.js
+│ ├── main.jsx
+│ └── index.css
+├── vite.config.js
+├── package.json
+├── tailwind.config.js
+├── postcss.config.js
+├── README.md
+└── .env.example
+
+markdown
+Copy code
+
+---
+
+# BACKEND REQUIREMENTS
+
+### Technologies:
+- Node.js
+- Express
+- MongoDB (Mongoose)
+- Redis (BullMQ)
+- JWT
+- Stripe
+- CORS, Helmet, dotenv
+
+### API endpoints (must be implemented and documented in README)
+
+#### Auth
+- POST `/api/auth/signup`
+- POST `/api/auth/login`
+- GET `/api/auth/me`
+- POST `/api/auth/refresh`
+
+#### Workflows
+- CRUD endpoints for `/api/workflows`
+- POST `/api/workflows/:id/run`
+- POST `/api/workflows/:id/schedule`
+- GET `/api/runs/:runId`
+
+#### Connectors
+- OAuth start/callback routes per provider.
+- GET/POST/DELETE `/api/connectors`
+
+#### Billing / Credits
+- GET `/api/credits`
+- POST `/api/credits/reserve`
+- POST `/api/credits/commit`
+- POST `/api/credits/refund`
+- POST `/api/billing/checkout`
+- GET `/api/billing/invoices`
+
+#### Logs
+- GET `/api/logs/:workflowId`
+- SSE stream `/api/runs/stream/:runId`
+
+#### Media Upload
+- POST `/api/uploads` (multipart)
+- DELETE `/api/uploads/:id`
+
+#### System
+- GET `/api/health`
+
+---
+
+# FRONTEND REQUIREMENTS
+
+### Technologies:
+- React (Vite)
+- React Router v6
+- Context API
+- Tailwind
+- React Flow
+- Axios
+- React Hook Form
+- Jest + React Testing Library
+
+### Context API modules:
+- AuthContext (login/logout/token refresh)
+- WorkflowContext (current workflow, editor state)
+- CreditContext (balance, reserve/commit/refund)
+- ConnectorContext (connected accounts)
+- NotificationContext (toast, SSE)
+
+### Pages:
+- Login / Signup
+- Dashboard (overview)
+- Workflow List
+- Workflow Editor (React Flow)
+- Scheduler
+- Connectors
+- Billing
+- Logs
+- Settings
+- OAuthCallback
+
+---
+
+# README CONTENTS (required output)
+1. Project overview and architecture diagram.
+2. Installation steps for backend + frontend.
+3. Environment variable configuration.
+4. How frontend connects to backend (routes, Context API).
+5. API documentation (methods, endpoints, examples).
+6. Credit system explanation (reserve → commit → refund).
+7. OAuth setup guide for each platform.
+8. How to test locally using MongoDB Atlas + Redis.
+9. Deployment guide (Docker, Vercel/Render/AWS).
+10. Troubleshooting and security best practices.
+11. Example workflow creation (step-by-step run).
+12. Example code showing how frontend calls backend APIs.
+
+---
+
+# OUTPUT FORMAT
+
+1. First print the **project folder structure**.  
+2. Then print key backend files:
+   - `server.js`
+   - `models/User.js`, `Workflow.js`
+   - `routes/workflowRoutes.js`, `authRoutes.js`
+   - `services/stripeService.js`
+   - `.env.example`
+3. Then print key frontend files:
+   - `src/context/AuthContext.jsx`
+   - `src/pages/WorkflowEditor.jsx`
+   - `src/api/axios.js`
+   - `src/App.jsx`
+4. Then output a **complete README.md** explaining:
+   - Backend setup  
+   - Frontend setup  
+   - Connecting frontend ↔ backend  
+   - Example API calls  
+   - Environment setup  
+   - Credit + subscription logic  
+   - Deployment guide  
+   - Example test command  
+5. End with a short backend checklist showing which endpoints power which frontend pages.
+
+---
+
+# OUTPUT QUALITY REQUIREMENTS
+
+- Code must be modular and commented.
+- Fully functional local setup possible after copying.
+- All routes defined with sample data.
+- All connections between frontend & backend shown.
+- No TODO placeholders — every module must have a working stub or real logic.
+- README.md must be clear enough for a non-expert to deploy.
+
+---
+
+# ENV VARIABLES REQUIRED
+
+For Backend:
+PORT=5000
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/autopostflow
+JWT_SECRET=<secret>
+REDIS_URL=redis://localhost:6379
+STRIPE_SECRET_KEY=<your_stripe_secret>
+AI_GEMINI_KEY=<key>
+AI_PERPLEXITY_KEY=<key>
+S3_BUCKET=<bucket_name>
+S3_ACCESS_KEY=<access_key>
+S3_SECRET_KEY=<secret>
+
+yaml
+Copy code
+
+For Frontend:
+VITE_API_BASE_URL=http://localhost:5000
+VITE_OAUTH_REDIRECT_URI=http://localhost:5173/oauth/callback
+
+yaml
+Copy code
+
+---
+
+# EXPECTED FINAL OUTPUT
+A complete working **full-stack project** ready for deployment with:
+- Fully functional **frontend (React)** and **backend (Node.js)**.
+- **README.md** explaining everything.
+- Integrated **credit system**, **auth**, **billing**, **scheduler**, and **workflow editor**.
+- Proper **frontend-backend routing and state management** with Context API.
+
+---
+
+End of master prompt.
