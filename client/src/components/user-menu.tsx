@@ -9,20 +9,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/lib/auth-context";
+import { Link } from "wouter";
 
-interface UserMenuProps {
-  user?: {
-    name: string;
-    email: string;
-  };
-}
+export function UserMenu() {
+  const { user, logout } = useAuth();
 
-export function UserMenu({ user = { name: "John Doe", email: "john@example.com" } }: UserMenuProps) {
-  const initials = user.name
+  if (!user) return null;
+
+  const displayName = user.name || user.username;
+  const initials = displayName
     .split(" ")
     .map((n) => n[0])
     .join("")
-    .toUpperCase();
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <DropdownMenu>
@@ -36,21 +37,19 @@ export function UserMenu({ user = { name: "John Doe", email: "john@example.com" 
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium">{user.name}</p>
+            <p className="text-sm font-medium">{displayName}</p>
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem data-testid="link-profile">
-          <UserIcon className="mr-2 h-4 w-4" />
-          Profile
-        </DropdownMenuItem>
-        <DropdownMenuItem data-testid="link-settings">
-          <Settings className="mr-2 h-4 w-4" />
-          Settings
-        </DropdownMenuItem>
+        <Link href="/settings">
+          <DropdownMenuItem data-testid="link-settings">
+            <Settings className="mr-2 h-4 w-4" />
+            Settings
+          </DropdownMenuItem>
+        </Link>
         <DropdownMenuSeparator />
-        <DropdownMenuItem data-testid="button-logout">
+        <DropdownMenuItem onClick={logout} data-testid="button-logout">
           <LogOut className="mr-2 h-4 w-4" />
           Log out
         </DropdownMenuItem>

@@ -7,16 +7,37 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Zap } from "lucide-react";
 import { SiGoogle, SiGithub } from "react-icons/si";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/lib/auth-context";
 
 export default function Signup() {
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { signup } = useAuth();
+  const [, setLocation] = useLocation();
 
-  const handleSignup = () => {
-    console.log("Signup:", { name, email, password, agreedToTerms });
+  const handleSignup = async () => {
+    if (!email || !password || !username || !agreedToTerms) return;
+    
+    setLoading(true);
+    try {
+      await signup(email, password, username, name || undefined);
+      setLocation("/");
+    } catch (error) {
+      // Error handled in auth context with toast
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && agreedToTerms) {
+      handleSignup();
+    }
   };
 
   return (
@@ -33,13 +54,15 @@ export default function Signup() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Full Name</Label>
+            <Label htmlFor="username">Username</Label>
             <Input
-              id="name"
-              placeholder="John Doe"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              data-testid="input-signup-name"
+              id="username"
+              placeholder="johndoe"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              onKeyPress={handleKeyPress}
+              data-testid="input-signup-username"
+              required
             />
           </div>
           <div className="space-y-2">
@@ -50,7 +73,20 @@ export default function Signup() {
               placeholder="john@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onKeyPress={handleKeyPress}
               data-testid="input-signup-email"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="name">Full Name (Optional)</Label>
+            <Input
+              id="name"
+              placeholder="John Doe"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyPress={handleKeyPress}
+              data-testid="input-signup-name"
             />
           </div>
           <div className="space-y-2">
@@ -61,7 +97,9 @@ export default function Signup() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyPress={handleKeyPress}
               data-testid="input-signup-password"
+              required
             />
           </div>
 
@@ -90,10 +128,10 @@ export default function Signup() {
           <Button
             onClick={handleSignup}
             className="w-full"
-            disabled={!agreedToTerms}
+            disabled={!agreedToTerms || !email || !password || !username || loading}
             data-testid="button-signup"
           >
-            Create Account
+            {loading ? "Creating account..." : "Create Account"}
           </Button>
           
           <div className="relative">

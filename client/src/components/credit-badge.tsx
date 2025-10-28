@@ -9,8 +9,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/lib/auth-context";
+import { Link } from "wouter";
 
-export function CreditBadge({ credits = 1250 }: { credits?: number }) {
+export function CreditBadge() {
+  const { user } = useAuth();
+  const credits = user?.credits || 0;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -29,18 +34,18 @@ export function CreditBadge({ credits = 1250 }: { credits?: number }) {
             <span className="text-muted-foreground">Available:</span>
             <span className="font-mono font-medium">{credits.toLocaleString()}</span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Used this month:</span>
-            <span className="font-mono">750</span>
-          </div>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem data-testid="button-buy-credits">
-          Purchase More Credits
-        </DropdownMenuItem>
-        <DropdownMenuItem data-testid="link-view-usage">
-          View Usage History
-        </DropdownMenuItem>
+        <Link href="/billing">
+          <DropdownMenuItem data-testid="button-buy-credits">
+            Purchase More Credits
+          </DropdownMenuItem>
+        </Link>
+        <Link href="/logs">
+          <DropdownMenuItem data-testid="link-view-usage">
+            View Usage History
+          </DropdownMenuItem>
+        </Link>
       </DropdownMenuContent>
     </DropdownMenu>
   );

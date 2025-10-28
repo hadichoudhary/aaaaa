@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { AppSidebar } from "@/components/app-sidebar";
 import { CreditBadge } from "@/components/credit-badge";
 import { UserMenu } from "@/components/user-menu";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 
 import Dashboard from "@/pages/dashboard";
 import Workflows from "@/pages/workflows";
@@ -52,50 +53,62 @@ function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+  }
+
+  if (!user) {
+    return <Redirect to="/login" />;
+  }
+
+  return (
+    <AuthenticatedLayout>
+      <Component />
+    </AuthenticatedLayout>
+  );
+}
+
 function Router() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+  }
+
   return (
     <Switch>
-      <Route path="/login" component={Login} />
-      <Route path="/signup" component={Signup} />
+      <Route path="/login">
+        {user ? <Redirect to="/" /> : <Login />}
+      </Route>
+      <Route path="/signup">
+        {user ? <Redirect to="/" /> : <Signup />}
+      </Route>
       <Route path="/">
-        <AuthenticatedLayout>
-          <Dashboard />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Dashboard} />
       </Route>
       <Route path="/workflows">
-        <AuthenticatedLayout>
-          <Workflows />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Workflows} />
       </Route>
       <Route path="/workflows/editor">
-        <AuthenticatedLayout>
-          <WorkflowEditor />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={WorkflowEditor} />
       </Route>
       <Route path="/scheduler">
-        <AuthenticatedLayout>
-          <Scheduler />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Scheduler} />
       </Route>
       <Route path="/connectors">
-        <AuthenticatedLayout>
-          <Connectors />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Connectors} />
       </Route>
       <Route path="/billing">
-        <AuthenticatedLayout>
-          <Billing />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Billing} />
       </Route>
       <Route path="/logs">
-        <AuthenticatedLayout>
-          <Logs />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Logs} />
       </Route>
       <Route path="/settings">
-        <AuthenticatedLayout>
-          <Settings />
-        </AuthenticatedLayout>
+        <ProtectedRoute component={Settings} />
       </Route>
       <Route component={NotFound} />
     </Switch>
@@ -106,10 +119,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

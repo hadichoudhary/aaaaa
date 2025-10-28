@@ -6,14 +6,34 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Zap } from "lucide-react";
 import { SiGoogle, SiGithub } from "react-icons/si";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/lib/auth-context";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const [, setLocation] = useLocation();
 
-  const handleLogin = () => {
-    console.log("Login:", { email, password });
+  const handleLogin = async () => {
+    if (!email || !password) return;
+    
+    setLoading(true);
+    try {
+      await login(email, password);
+      setLocation("/");
+    } catch (error) {
+      // Error is handled in auth context with toast
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleLogin();
+    }
   };
 
   return (
@@ -37,6 +57,7 @@ export default function Login() {
               placeholder="john@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onKeyPress={handleKeyPress}
               data-testid="input-login-email"
             />
           </div>
@@ -52,11 +73,17 @@ export default function Login() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              onKeyPress={handleKeyPress}
               data-testid="input-login-password"
             />
           </div>
-          <Button onClick={handleLogin} className="w-full" data-testid="button-login">
-            Sign In
+          <Button 
+            onClick={handleLogin} 
+            className="w-full" 
+            data-testid="button-login"
+            disabled={loading || !email || !password}
+          >
+            {loading ? "Signing in..." : "Sign In"}
           </Button>
           
           <div className="relative">
